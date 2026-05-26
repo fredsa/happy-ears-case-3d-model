@@ -17,7 +17,7 @@ wfh=4;
 wph=outside[0]-wfh;
 
 // Material to remove for adjacent interlocking geometry.
-overlapgap=.03;
+overlapgap=.02;
 
 rail_h=5;
 rail_engage_h=1.5;
