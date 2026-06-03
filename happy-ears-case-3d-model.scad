@@ -7,22 +7,21 @@ wall=2;
 outside=cavity+2*[wall,wall,wall];
 corner_r=2;
 
-wall_h_bottom=outside[2]-wall-1;
-wall_h_top=wall+1;
+rail_h=7;
+rail_w=wall;
+rail_engage_w=1;
+
+wall_h_bottom=outside[2]-wall-rail_h;
+wall_h_top=wall;
 
 // Width of full height section.
-wfh=4;
+wfh=wall;
 
 // Width of parital height section.
 wph=outside[0]-wfh;
 
 // Material to remove for adjacent interlocking geometry.
 overlapgap=.02;
-
-rail_h=5;
-rail_engage_h=1.5;
-rail_sink_h=rail_h-rail_engage_h;
-rail_engage_w=1;
 
 bump_r=1;
 bump_h=.5;
@@ -45,17 +44,21 @@ module container(wall_h, top) {
             cube(cavity);
 
         // Remove top portion of the box.
-        translate([wfh,-delta,wall_h-rail_h+rail_sink_h-delta])
+        translate([wfh,-delta,wall_h-rail_h+rail_h-delta])
             cube(outside+[0,2*delta,2*delta]);
 
         if (top) {
             // Remove second top portion of the box.
-            translate([-delta,-delta,wall_h+rail_h-rail_sink_h-delta])
-                cube(outside+[2*delta,2*delta,2*delta]);
+            translate([wall-delta,-delta,wall_h+rail_h-rail_h-delta])
+                cube([outside[0]-wall,outside[1]+2*delta,outside[2]+2*delta]);
 
             // Remove right portion of the box.
             translate([outside[0]-wfh,-delta,-delta])
                 cube(outside+[0,2*delta,2*delta]);
+        } else {
+            // Remove front face.
+            translate([outside[0]-wall-delta,0,0])
+                cube([wall+delta,outside[1],outside[2]]);
         }
   }
 }
@@ -68,33 +71,40 @@ module railseed(length) {
         //  |  \
         //  |  /
         //  |  \
-        //  |   |
-        //  |   |
-        //  +---+
+        //  |  /
+        //  |  \
+        //  |  /
+        //  |  \
+        //  +---
         polygon(points=[
-            [0,0.5], [2-overlapgap,0.5],
-            [2-overlapgap,2],
-            [1-overlapgap,3], [2-overlapgap,4],
-            [1-overlapgap,5], [0,5]
+            [0,0],
+            [wall-overlapgap,0],
+            [wall-1-overlapgap,1],
+            [wall-overlapgap,2],
+            [wall-1-overlapgap,3],
+            [wall-overlapgap,4],
+            [wall-1-overlapgap,5],
+            [wall-overlapgap,6],
+            [wall-1-overlapgap,7],
+            [0,7]
         ]);
 }
 
-
 module rails_bottom() {
     // Front.
-    translate([outside[0]-wfh,0,wall_h_bottom-rail_sink_h])
+    translate([outside[0]-wfh,0,wall_h_bottom])
     rotate([0,0,90])
         railseed(wph-wfh);
 
     // Rear.
-    translate([wfh,outside[1],wall_h_bottom-rail_sink_h])
+    translate([wfh,outside[1],wall_h_bottom])
     rotate([0,0,-90])
         railseed(wph-wfh);
 }
 
 module rails_top() {
     // Front.
-    translate([wfh,wall+rail_engage_w,wall_h_top-rail_sink_h])
+    translate([wfh,wall+rail_engage_w,wall_h_top])
     rotate([0,0,-90])
         union() {
             railseed(wph-wfh);
@@ -105,7 +115,7 @@ module rails_top() {
 
     
     // Rear.
-    translate([outside[0]-wfh,outside[1]-wall-rail_engage_w,wall_h_top-rail_sink_h])
+    translate([outside[0]-wfh,outside[1]-wall-rail_engage_w,wall_h_top])
     rotate([0,0,90])
         union() {
             railseed(wph-wfh);
@@ -169,7 +179,9 @@ module top_box() {
 module full_box(print) {
     if (print) {
         // Bottom box.
-        bottom_box();
+        translate([0, outside[1], 0])
+        rotate([0,-90,180])
+            bottom_box();
         
         translate([-1, 0, 0])
         translate([-bump_r*2, 0, 0])
@@ -180,7 +192,7 @@ module full_box(print) {
         bottom_box();
         
         // Top box.
-        translate([15,0,0])
+        translate([16,0,0])
         translate([outside[0],0,outside[2]])
         rotate([0,180,0])
             top_box();
