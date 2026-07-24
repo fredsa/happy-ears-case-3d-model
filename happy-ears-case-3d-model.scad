@@ -44,7 +44,7 @@ module container(wall_h, top) {
             cube(cavity);
 
         // Remove top portion of the box.
-        translate([wfh,-delta,wall_h-rail_h+rail_h-delta])
+        translate([wfh,-delta,wall_h-rail_h+rail_h])
             cube(outside+[0,2*delta,2*delta]);
 
         if (top) {
