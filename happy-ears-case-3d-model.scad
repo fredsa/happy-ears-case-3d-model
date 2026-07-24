@@ -133,31 +133,39 @@ module bump(length) {
 }
 
 module bumps_bottom() {
-    l=outside[2]-bump_inset_l*2;
+    lside=outside[2]-bump_inset_l*2;
 
     // Front bumps.
     translate([bump_w+2*bump_r+3*bump_inset_x,0,-.5])
     rotate([90,0,180])
-        bump(l);
+        bump(lside);
 
     translate([2*bump_w+4*bump_r+4*bump_inset_x,0,-.5])
     rotate([90,0,180])
-        bump(l);
+        bump(lside);
     
     // Back bumps.
     translate([bump_r/2+3*bump_inset_x,outside[1],-.5])
     rotate([90,0,0])
-        bump(l);
+        bump(lside);
 
     translate([bump_r/2+bump_w+2*bump_r+4*bump_inset_x,outside[1],-.5])
     rotate([90,0,0])
+        bump(lside);
+
+    l=outside[1]-bump_inset_l*2;
+
+    // Bottom bumps.
+    translate([outside[0]-wfh-bump_w-2*bump_r-2,0,0])
+        bump(l);
+    translate([outside[0]-wfh-2*bump_w-4*bump_r-bump_inset_x-2,0,0])
         bump(l);
 }
 
 module bumps_top() {
     l=outside[1]-bump_inset_l*2;
     
-    // Bottom bumps.
+    // Top bumps.
     translate([outside[0]-wfh-bump_w-2*bump_r-2,0,0])
         bump(l);
     translate([outside[0]-wfh-2*bump_w-4*bump_r-bump_inset_x-2,0,0])
@@ -199,5 +207,5 @@ module full_box(print) {
     }
 }
 
-full_box(true);
+full_box(print=true);
 
