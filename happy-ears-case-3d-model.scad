@@ -7,6 +7,8 @@ wall=2;
 outside=cavity+2*[wall,wall,wall];
 corner_r=2;
 
+assist_gap=1;
+
 rail_h=7;
 rail_w=wall;
 rail_engage_w=1;
@@ -29,6 +31,10 @@ bump_w=1.5;
 bump_inset_x=1;
 bump_inset_l=3;
 
+stop_l=6;
+stop_w=1;
+stop_fn=20;
+
 module container(wall_h, top) {
     difference() {
         // Outside box.
@@ -39,6 +45,10 @@ module container(wall_h, top) {
             sphere(1);
         }
 
+        // Create assist gap.
+        translate([wall+cavity[0]-assist_gap+delta, rail_w+rail_engage_w+stop_l, -delta])
+            cube([assist_gap+delta, cavity[1]-2*stop_l-2*rail_engage_w, wall+2*delta]);
+        
         // Remove central cavity.
         translate([wall,wall,wall])
             cube(cavity);
@@ -172,16 +182,51 @@ module bumps_top() {
         bump(l);
 }
 
-module bottom_box() {
+module _stop_top(y) {
+    translate([outside[0]-wall-stop_w, y, wall])
+    translate([stop_w/2, 0, 0])
+    difference() {
+        rotate([-90, 0, 0])
+            cylinder(stop_l, stop_w/2, stop_w/2, $fn=stop_fn);
+
+        translate([-stop_w/2, -delta, -stop_w/2])
+            cube([stop_w, stop_l+2*delta, stop_w/2+delta]);
+    }
+}
+
+module stop_top() {
+    _stop_top(wall+rail_engage_w);
+    _stop_top(wall+cavity[1]-stop_l-rail_engage_w);
+}
+
+module _stop_bottom(y) {
+    translate([wall, y, outside[2]-2*stop_w-wall])
+    difference() {
+        cube([1.5*stop_w, stop_l, 2*stop_w]);
+
+        translate([stop_w/2, -delta, 2*stop_w])
+        rotate([-90, 0, 0])
+            cylinder(stop_l+2*delta, stop_w/2, stop_w/2, $fn=stop_fn);
+    }
+}
+
+module stop_bottom() {
+    _stop_bottom(wall+rail_engage_w);
+    _stop_bottom(wall+cavity[1]-stop_l-rail_engage_w);
+}
+
+module box_bottom() {
     container(wall_h_bottom, top=false);
     bumps_bottom();
     rails_bottom();
+    stop_bottom();
 }
 
-module top_box() {
+module box_top() {
     container(wall_h_top, top=true);
     bumps_top();
     rails_top();
+    stop_top();
 }
 
 module full_box(print) {
@@ -189,21 +234,22 @@ module full_box(print) {
         // Bottom box.
         translate([0, outside[1], 0])
         rotate([0,-90,180])
-            bottom_box();
+            box_bottom();
         
+        // Top box.
         translate([-1, 0, 0])
         translate([-bump_r*2, 0, 0])
         rotate([0,-90,0])
-            top_box();
+            box_top();
     } else {
         // Bottom box.
-        bottom_box();
+        box_bottom();
         
         // Top box.
         translate([16,0,0])
         translate([outside[0],0,outside[2]])
         rotate([0,180,0])
-            top_box();
+            box_top();
     }
 }
 
