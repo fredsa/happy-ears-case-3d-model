@@ -2,12 +2,12 @@
 
 delta=0.01;
 
-cavity=[15,32,10];
+cavity=[25,32,10]; //[15,32,10];
 wall=2;
 outside=cavity+2*[wall,wall,wall];
 corner_r=2;
 
-assist_gap=1;
+assist_gap=2.1 + .1; // house key =~ 2.1
 
 rail_h=7;
 rail_w=wall;
@@ -215,43 +215,47 @@ module stop_bottom() {
     _stop_bottom(wall+cavity[1]-stop_l-rail_engage_w);
 }
 
-module box_bottom() {
+module box_bottom(stops) {
     container(wall_h_bottom, top=false);
     bumps_bottom();
     rails_bottom();
-    stop_bottom();
+    if (stops) {
+        stop_bottom();
+    }
 }
 
-module box_top() {
+module box_top(stops) {
     container(wall_h_top, top=true);
     bumps_top();
     rails_top();
-    stop_top();
+    if (stops) {
+        stop_top();
+    }
 }
 
-module full_box(print) {
+module full_box(print, stops) {
     if (print) {
         // Bottom box.
         translate([0, outside[1], 0])
         rotate([0,-90,180])
-            box_bottom();
+            box_bottom(stops);
         
         // Top box.
         translate([-1, 0, 0])
         translate([-bump_r*2, 0, 0])
         rotate([0,-90,0])
-            box_top();
+            box_top(stops);
     } else {
         // Bottom box.
-        box_bottom();
+        box_bottom(stops);
         
         // Top box.
         translate([16,0,0])
         translate([outside[0],0,outside[2]])
         rotate([0,180,0])
-            box_top();
+            box_top(stops);
     }
 }
 
-full_box(print=true);
+full_box(print=true, stops=!true);
 
